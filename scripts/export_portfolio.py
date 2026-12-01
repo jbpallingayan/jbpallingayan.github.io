@@ -81,24 +81,41 @@ class Hero(Flowable):
         c = self.canv
         c.setFillColor(BLUE)
         c.roundRect(0, 0, self.width, self.height, 8, fill=1, stroke=0)
-        c.saveState()
-        path = c.beginPath()
-        path.circle(self.width / 2, 136, 30)
-        c.clipPath(path, stroke=0)
-        c.drawImage(str(ROOT / 'images' / 'ben2.jpg'), self.width / 2 - 30, 106,
-                    width=60, height=60, mask='auto')
-        c.restoreState()
+        # Preserve the entire portrait at its original aspect ratio.
+        photo_width = 96
+        photo_height = photo_width * 1280 / 852
+        photo_x, photo_y = 18, 19
+        c.setFillColor(colors.HexColor('#071624'))
+        c.setStrokeColor(colors.HexColor('#8ef3ff'))
+        c.setLineWidth(1)
+        c.roundRect(photo_x - 5, photo_y - 5, photo_width + 10,
+                    photo_height + 10, 5, fill=1, stroke=1)
+        c.drawImage(str(ROOT / 'images' / 'ben2026.jpeg'), photo_x, photo_y,
+                    width=photo_width, height=photo_height, mask='auto')
+        c.setLineWidth(2)
+        c.lines([(photo_x - 8, photo_y + photo_height - 12,
+                  photo_x - 8, photo_y + photo_height + 8),
+                 (photo_x - 8, photo_y + photo_height + 8,
+                  photo_x + 12, photo_y + photo_height + 8),
+                 (photo_x + photo_width - 12, photo_y - 8,
+                  photo_x + photo_width + 8, photo_y - 8),
+                 (photo_x + photo_width + 8, photo_y - 8,
+                  photo_x + photo_width + 8, photo_y + 12)])
+        center = (130 + self.width) / 2
         c.setFillColor(colors.white)
         c.setFont('Helvetica-Bold', 21)
-        c.drawCentredString(self.width / 2, 80, 'John Benedict Pal-lingayan')
-        c.setFont('Helvetica', 11)
-        c.drawCentredString(self.width / 2, 59, 'Automation Test Engineer | ISTQB-CTFL')
-        c.drawCentredString(self.width / 2, 41, 'Cypress | TypeScript | JavaScript')
+        c.drawCentredString(center, 133, 'John Benedict')
+        c.drawCentredString(center, 108, 'Ramos Pal-lingayan')
+        c.setFont('Helvetica', 10)
+        c.drawCentredString(center, 82, 'Automation Test Engineer | ISTQB-CTFL')
+        c.drawCentredString(center, 64, 'Cypress | TypeScript | JavaScript')
         c.setFont('Helvetica', 9)
-        c.drawCentredString(self.width / 2, 19, 'jbpallingayan@gmail.com | LinkedIn')
-        c.linkURL('mailto:jbpallingayan@gmail.com', (80, 13, 300, 29), relative=1)
+        c.drawCentredString(center, 42, 'jbpallingayan@gmail.com')
+        c.drawCentredString(center, 26, 'LinkedIn Profile')
+        c.linkURL('mailto:jbpallingayan@gmail.com',
+                  (center - 65, 38, center + 65, 53), relative=1)
         c.linkURL('https://www.linkedin.com/in/john-benedict-p-6b795061/',
-                  (300, 13, self.width - 70, 29), relative=1)
+                  (center - 40, 22, center + 40, 36), relative=1)
 
 
 class SkillTags(Flowable):
@@ -160,7 +177,7 @@ def main():
             tags.append(text)
             continue
         flush_tags()
-        if kind == 'h2' and section in ('projects', 'experience', 'training'):
+        if kind == 'h2' and section in ('skills', 'projects', 'experience', 'training'):
             story.append(PageBreak())
         value = escape(text)
         if kind == 'p' and ':' in text:
